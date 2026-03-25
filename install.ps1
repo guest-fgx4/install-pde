@@ -6,7 +6,7 @@ $Urls = @(
   "https://github.com/BurntSushi/ripgrep/releases/download/15.1.0/ripgrep-15.1.0-x86_64-pc-windows-msvc.zip",
   "https://github.com/neovim/neovim/releases/download/nightly/nvim-win64.zip"
 )
-
+$alacrittyURL = "https://github.com/alacritty/alacritty/releases/download/v0.16.1/Alacritty-v0.16.1-portable.exe"
 
 $rootDirectory = (Get-location).Path
 $tempDirectory = Join-Path -Path $rootDirectory -ChildPath "tmp"
@@ -76,10 +76,24 @@ foreach ($zip in $zipFiles) {
 Write-output "Unpacking zips done!"
 Write-output "Clonning config files to appdata...."
 
+
+# After that clone the nvim configuration onto the $env:LOCALAPPDATA
 git clone https://github.com/guest-fgx4/nvim-config.git $env:LOCALAPPDATA
 
 Write-output "Finished cloning config files!"
-
+Write-output "Cleaning up tmp files..."
 # Try and insert the nvim path and binary path onto powershell path automatically at start up
-# After that clone the nvim configuration onto the $env:LOCALAPPDATA
 #
+
+Remove-Item -Path $tempDirectory -Recurse
+
+# Download Alacritty term portable binary
+
+try
+{
+  Invoke-WebRequest -Uri $alacrittyURL -OutFile (Join-Path -Path $rootDirectory -ChildPath \..)
+}
+catch
+{
+  Write-output "Something went wrong downloading alacritty! $_"
+}
