@@ -1,3 +1,6 @@
+Param([switch]$Font)
+
+
 $Urls = @(
   "https://github.com/tree-sitter/tree-sitter/releases/download/v0.26.7/tree-sitter-cli-windows-x64.zip",
   "https://github.com/jesseduffield/lazygit/releases/download/v0.60.0/lazygit_0.60.0_windows_x86_64.zip",
@@ -7,6 +10,7 @@ $Urls = @(
   "https://github.com/neovim/neovim/releases/download/nightly/nvim-win64.zip"
 )
 $alacrittyURL = "https://github.com/alacritty/alacritty/releases/download/v0.16.1/Alacritty-v0.16.1-portable.exe"
+$nerdFontsURL = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/0xProto.zip"
 
 $rootDirectory = (Get-location).Path
 $tempDirectory = Join-Path -Path $rootDirectory -ChildPath "tmp"
@@ -78,22 +82,44 @@ Write-output "Clonning config files to appdata...."
 
 
 # After that clone the nvim configuration onto the $env:LOCALAPPDATA
-git clone https://github.com/guest-fgx4/nvim-config.git $env:LOCALAPPDATA
+git clone https://github.com/guest-fgx4/nvim-config.git $env:LOCALAPPDATA/nvim
 
 Write-output "Finished cloning config files!"
-Write-output "Cleaning up tmp files..."
-# Try and insert the nvim path and binary path onto powershell path automatically at start up
-#
-
-Remove-Item -Path $tempDirectory -Recurse
 
 # Download Alacritty term portable binary
 
+Write-output "Downloading Alacritty term...."
+
 try
 {
-  Invoke-WebRequest -Uri $alacrittyURL -OutFile (Join-Path -Path $rootDirectory -ChildPath \..)
+  Invoke-WebRequest -Uri $alacrittyURL -OutFile (Join-Path -Path $rootDirectory -ChildPath "alacritty.exe")
 }
 catch
 {
   Write-output "Something went wrong downloading alacritty! $_"
 }
+
+if ($Font)
+{
+  Write-output "Downloading Nerd Fonts term...."
+
+  try
+  {
+    $filename = Join-Path -Path $tempDirectory -ChildPath "fonts.zip"
+    Invoke-WebRequest -Uri $nerdFontsURL -OutFile $filename
+  }
+  catch
+  {
+    Write-output "Something went wrong downloading the fonts! $_"
+  }
+
+  Expand-Archive -Path $filename -DestinationPath (Join-Path -Path $tempDirectory -ChildPath "Fonts")
+  #install the regular font
+}
+
+# Try and insert the nvim path and binary path onto powershell path automatically at start up
+#
+Write-output "Cleaning up tmp files..."
+
+Remove-Item -Path $tempDirectory -Recurse
+

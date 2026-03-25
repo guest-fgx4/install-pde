@@ -1,4 +1,4 @@
 bin
 tmp
 nvim-win64
-
+*.exe
