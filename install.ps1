@@ -1,16 +1,25 @@
-Param([switch]$Font)
-
-
-$Urls = @(
-  "https://github.com/tree-sitter/tree-sitter/releases/download/v0.26.7/tree-sitter-cli-windows-x64.zip",
-  "https://github.com/jesseduffield/lazygit/releases/download/v0.60.0/lazygit_0.60.0_windows_x86_64.zip",
-  "https://github.com/junegunn/fzf/releases/download/v0.70.0/fzf-0.70.0-windows_amd64.zip",
-  "https://github.com/sharkdp/fd/releases/download/v10.4.2/fd-v10.4.2-x86_64-pc-windows-msvc.zip",
-  "https://github.com/BurntSushi/ripgrep/releases/download/15.1.0/ripgrep-15.1.0-x86_64-pc-windows-msvc.zip",
-  "https://github.com/neovim/neovim/releases/download/nightly/nvim-win64.zip"
+Param(
+  [switch]$Font,
+  [switch]$term
 )
+
+
+# $Urls = @(
+#   "https://github.com/tree-sitter/tree-sitter/releases/download/v0.26.7/tree-sitter-cli-windows-x64.zip",
+#   "https://github.com/jesseduffield/lazygit/releases/download/v0.60.0/lazygit_0.60.0_windows_x86_64.zip",
+#   "https://github.com/junegunn/fzf/releases/download/v0.70.0/fzf-0.70.0-windows_amd64.zip",
+#   "https://github.com/sharkdp/fd/releases/download/v10.4.2/fd-v10.4.2-x86_64-pc-windows-msvc.zip",
+#   "https://github.com/BurntSushi/ripgrep/releases/download/15.1.0/ripgrep-15.1.0-x86_64-pc-windows-msvc.zip",
+#   "https://github.com/neovim/neovim/releases/download/nightly/nvim-win64.zip"
+# )
+
+
+
 $alacrittyURL = "https://github.com/alacritty/alacritty/releases/download/v0.16.1/Alacritty-v0.16.1-portable.exe"
 $nerdFontsURL = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/0xProto.zip"
+
+
+$Urls = @("https://github.com/neovim/neovim/releases/download/stable/nvim-win64.zip")
 
 $rootDirectory = (Get-location).Path
 $tempDirectory = Join-Path -Path $rootDirectory -ChildPath "tmp"
@@ -86,17 +95,20 @@ git clone https://github.com/guest-fgx4/nvim-config.git $env:LOCALAPPDATA/nvim
 
 Write-output "Finished cloning config files!"
 
-# Download Alacritty term portable binary
-
-Write-output "Downloading Alacritty term...."
-
-try
+if ($term)
 {
-  Invoke-WebRequest -Uri $alacrittyURL -OutFile (Join-Path -Path $rootDirectory -ChildPath "alacritty.exe")
-}
-catch
-{
-  Write-output "Something went wrong downloading alacritty! $_"
+  # Download Alacritty term portable binary
+
+  Write-output "Downloading Alacritty term...."
+
+  try
+  {
+    Invoke-WebRequest -Uri $alacrittyURL -OutFile (Join-Path -Path $rootDirectory -ChildPath "alacritty.exe")
+  }
+  catch
+  {
+    Write-output "Something went wrong downloading alacritty! $_"
+  }
 }
 
 if ($Font)
